@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Micro Volunteering Hub — Choose Role</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --accent: #00d4aa;
+      --accent2: #7c6af7;
+      --text: #e8edf5;
+      --muted: #6b7a99;
+      --border: rgba(255, 255, 255, 0.07);
+      --danger: #ff5c7a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* LEFT PANEL */
+    .left-panel {
+      width: 45%;
+      background: linear-gradient(135deg, #0d1b2e, #0a1628, #0e1a2e);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(0, 212, 170, 0.12), transparent 70%);
+      top: -100px;
+      left: -100px;
+      border-radius: 50%;
+    }
+
+    .left-panel::after {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(124, 106, 247, 0.10), transparent 70%);
+      bottom: -80px;
+      right: -80px;
+      border-radius: 50%;
+    }
+
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .brand {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 60px;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 30px rgba(0, 212, 170, 0.3);
+    }
+
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .brand-name span {
+      color: var(--accent);
+    }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+      max-width: 360px;
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .role-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      padding: 40px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+    }
+
+    .title {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 26px;
+      line-height: 1.6;
+    }
+
+    .role-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .role-option {
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .role-option:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .role-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .role-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .role-desc {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 320px;
+    }
+
+    .role-icon {
+      font-size: 22px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent), #00b894);
+      border: none;
+      border-radius: 14px;
+      color: #0a0e1a;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(0, 212, 170, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(0, 212, 170, 0.4);
+    }
+
+    .error-msg {
+      background: rgba(255, 92, 122, 0.1);
+      border: 1px solid rgba(255, 92, 122, 0.3);
+      color: var(--danger);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .success-msg {
+      background: rgba(0, 212, 170, 0.1);
+      border: 1px solid rgba(0, 212, 170, 0.3);
+      color: var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .selected {
+      border-color: var(--accent) !important;
+      background: rgba(0, 212, 170, 0.08) !important;
+    }
+
+    @media(max-width: 900px) {
+      .left-panel {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div class="grid-overlay"></div>
+
+    <div class="brand">
+      <div class="brand-logo">MV</div>
+      <div class="brand-name">Micro<span>Volunteer</span></div>
+    </div>
+
+    <div class="hero">
+      <h1>Choose your <span>role</span> to continue.</h1>
+      <p>This helps us customize your experience and show you the right dashboard based on what you want to do.</p>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="role-card">
+
+      <div class="title" id="welcomeTitle">Welcome!</div>
+      <div class="subtitle">
+        Select one role below. You can’t change it later without admin approval.
+      </div>
+
+      <div class="error-msg" id="errorBox"></div>
+      <div class="success-msg" id="successBox"></div>
+
+      <div class="role-grid">
+        <div class="role-option selected" id="volunteerCard" onclick="selectRole('VOLUNTEER')">
+          <div class="role-left">
+            <div class="role-name">Volunteer</div>
+            <div class="role-desc">Browse tasks, complete micro-volunteering challenges and earn badges.</div>
+          </div>
+          <div class="role-icon">🙋</div>
+        </div>
+
+        <div class="role-option" id="ngoCard" onclick="selectRole('NGO')">
+          <div class="role-left">
+            <div class="role-name">NGO</div>
+            <div class="role-desc">Post tasks, manage volunteers and track task submissions easily.</div>
+          </div>
+          <div class="role-icon">🏢</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="confirmRole()">Continue</button>
+
+    </div>
+  </div>
+
+  <script>
+  const API = "http://localhost:5500";
+
+  const params = new URLSearchParams(window.location.search);
+  const userId = params.get("id");
+  const name = params.get("name");
+
+  let selectedRole = "VOLUNTEER";
+
+  const errorBox = document.getElementById("errorBox");
+  const successBox = document.getElementById("successBox");
+
+  if (!userId) {
+    errorBox.style.display = "block";
+    errorBox.innerText = "User ID missing. Please login again using Google.";
+  }
+
+  if (name) {
+    document.getElementById("welcomeTitle").innerText =
+      `Welcome ${decodeURIComponent(name)} 👋`;
+  }
+
+  function selectRole(role) {
+    selectedRole = role;
+
+    document.getElementById("volunteerCard").classList.toggle("selected", role === "VOLUNTEER");
+    document.getElementById("ngoCard").classList.toggle("selected", role === "NGO");
+  }
+
+  async function confirmRole() {
+    errorBox.style.display = "none";
+    successBox.style.display = "none";
+
+    if (!userId) {
+      errorBox.style.display = "block";
+      errorBox.innerText = "User ID missing. Please login again.";
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API}/auth/set-role`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, role: selectedRole })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        errorBox.style.display = "block";
+        errorBox.innerText = data.message || data.error || "Something went wrong.";
+        return;
+      }
+
+      // ✅ Save token
+      localStorage.setItem("token", data.token);
+
+      // 🔥 Decode token (REAL SOURCE OF TRUTH)
+      const payload = JSON.parse(atob(data.token.split('.')[1]));
+
+      localStorage.setItem("role", payload.role);
+      localStorage.setItem("name", data.name);
+
+      successBox.style.display = "block";
+      successBox.innerText = "Role set successfully! Redirecting...";
+
+      setTimeout(() => {
+        if (payload.role === "ADMIN") {
+          window.location.href = "admin-dashboard.html";
+        } else if (payload.role === "NGO") {
+          window.location.href = "ngo-dashboard.html";
+        } else {
+          window.location.href = "volunteer-dashboard.html";
+        }
+      }, 1200);
+
+    } catch (err) {
+      errorBox.style.display = "block";
+      errorBox.innerText = "Server not responding. Check backend is running.";
+    }
+  }
+</script>
+
+</body>
+
+</html>

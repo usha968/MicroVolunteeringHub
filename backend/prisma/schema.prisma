@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 Int           @id @default(autoincrement())
+  name               String
+  email              String        @unique
+  password           String
+  role               Role
+  skills             String[]      @default([])
+  badges             String[]      @default([])   // ✅ FIXED
+  tasksAcceptedToday Int           @default(0)
+  lastAcceptedDate   DateTime?
+  createdAt          DateTime      @default(now())
+  applications       Application[]
+
+  // Relationships
+  tasksCreated       Task[]        @relation("NGOTasks")
+  tasksAssigned      Task[]        @relation("VolunteerTasks")
+}
+
+model Task {
+  id              Int           @id @default(autoincrement())
+  title           String
+  description     String
+  category        String
+  skillsRequired  String[]      @default([])
+  estimatedTime   Int
+  deadline        DateTime?
+  status          TaskStatus
+
+  // Relationships
+  createdBy       Int
+  creator         User          @relation("NGOTasks", fields: [createdBy], references: [id])
+
+  assignedTo      Int?
+  assignee        User?         @relation("VolunteerTasks", fields: [assignedTo], references: [id])
+
+  acceptedAt      DateTime?
+  submittedAt     DateTime?
+  completedAt     DateTime?
+  submissionFile  String?
+  feedback        String?
+  createdAt       DateTime      @default(now())
+  applications    Application[]
+}
+
+model Application {
+  id           Int      @id @default(autoincrement())
+  taskId       Int
+  volunteerId  Int
+  status       ApplicationStatus @default(APPLIED)
+  createdAt    DateTime @default(now())
+
+  task         Task     @relation(fields: [taskId], references: [id])
+  volunteer    User     @relation(fields: [volunteerId], references: [id])
+}
+
+enum Role {
+  VOLUNTEER
+  NGO
+  ADMIN
+  PENDING
+}
+
+enum TaskStatus {
+  POSTED
+  ACCEPTED
+  IN_PROGRESS
+  SUBMITTED
+  COMPLETED
+  REJECTED
+}
+
+enum ApplicationStatus {
+  APPLIED
+  ACCEPTED
+  REJECTED
+}

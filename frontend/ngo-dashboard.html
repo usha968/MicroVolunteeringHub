@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NGO Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a; --surface: #111827; --surface2: #1a2235;
+  --accent: #00d4aa; --accent2: #7c6af7;
+  --text: #e8edf5; --muted: #6b7a99; --border: rgba(255,255,255,0.07);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+.sidebar {
+  width: 240px; background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 24px 16px;
+  position: fixed; height: 100vh;
+}
+.logo { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 32px; }
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 14px; color: #0a0e1a;
+}
+.logo-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  color: var(--muted); font-size: 14px; cursor: pointer;
+  transition: all 0.2s; margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(0,212,170,0.1); color: var(--accent); }
+.sidebar-bottom { margin-top: auto; }
+.user-card { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--surface2); border-radius: 12px; }
+.avatar { width: 34px; height: 34px; background: linear-gradient(135deg, var(--accent2), var(--accent)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: white; }
+.user-info .name { font-size: 13px; font-weight: 500; }
+.user-info .role { font-size: 11px; color: var(--muted); }
+.main { margin-left: 240px; flex: 1; padding: 32px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+.page-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; }
+.page-title span { color: var(--accent); }
+.btn-primary {
+  padding: 10px 20px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), #00b894);
+  border: none; color: #0a0e1a;
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,212,170,0.3); }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+.stat-card { background: var(--surface); border-radius: 16px; border: 1px solid var(--border); padding: 20px 24px; }
+.stat-card .label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.stat-card .value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; }
+.stat-card .value.green { color: var(--accent); }
+.stat-card .value.purple { color: var(--accent2); }
+.stat-card .value.yellow { color: #ffc107; }
+.tasks-table { background: var(--surface); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+.table-header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.table-header h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 12px 24px; text-align: left; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+td { padding: 14px 24px; font-size: 14px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+.badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+.badge-POSTED { background: rgba(0,212,170,0.1); color: var(--accent); }
+.badge-ACCEPTED { background: rgba(124,106,247,0.1); color: var(--accent2); }
+.badge-IN_PROGRESS { background: rgba(255,193,7,0.1); color: #ffc107; }
+.badge-SUBMITTED { background: rgba(255,152,0,0.15); color: #ff9800; }
+.badge-COMPLETED { background: rgba(0,212,170,0.1); color: var(--accent); }
+.badge-REJECTED { background: rgba(255,92,122,0.1); color: #ff5c7a; }
+.btn-review { padding: 6px 14px; border-radius: 8px; background: var(--accent); border: none; color: #0a0e1a; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.btn-review:hover { transform: scale(1.05); }
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  display: none; align-items: center; justify-content: center; z-index: 100;
+}
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: 20px; border: 1px solid var(--border); padding: 32px; width: 480px; max-width: 95vw; }
+.modal h2 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; margin-bottom: 24px; }
+.form-group { margin-bottom: 16px; }
+.review-detail { margin-bottom: 12px; padding: 10px; background: var(--surface2); border-radius: 8px; border-left: 3px solid var(--accent); }
+.review-detail span { color: var(--muted); font-size: 12px; display: block; }
+.review-detail p { font-size: 14px; font-weight: 500; }
+label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: #aab4c8; }
+input, select, textarea { width: 100%; padding: 11px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 80px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+.btn-cancel { flex: 1; padding: 12px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); font-size: 14px; cursor: pointer; }
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface); border: 1px solid var(--accent); color: var(--accent); padding: 12px 20px; border-radius: 12px; font-size: 14px; display: none; z-index: 999; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">MV</div>
+    <div class="logo-text">MicroVolunteer</div>
+  </div>
+  <div class="nav-item active" onclick="loadView()"><span>📋</span> My Tasks</div>
+  <div class="nav-item" onclick="openCreateModal()"><span>➕</span> Create Task</div>
+  <div class="nav-item" onclick="window.location.href='analytics.html'"><span>📊</span> Analytics</div>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="avatar" id="avatarInitial">N</div>
+      <div class="user-info">
+        <div class="name" id="userName">NGO</div>
+        <div class="role">NGO Account</div>
+      </div>
+    </div>
+    <div class="nav-item" style="margin-top:8px" onclick="logout()"><span>🚪</span> Logout</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="page-title">NGO <span>Dashboard</span></div>
+    <button class="btn-primary" onclick="openCreateModal()">+ Create Task</button>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="label">Total Tasks</div><div class="value green" id="statTotal">0</div></div>
+    <div class="stat-card"><div class="label">Active</div><div class="value purple" id="statActive">0</div></div>
+    <div class="stat-card"><div class="label">Submitted</div><div class="value yellow" id="statSubmitted">0</div></div>
+    <div class="stat-card"><div class="label">Completed</div><div class="value green" id="statDone">0</div></div>
+  </div>
+  <div class="tasks-table">
+    <div class="table-header"><h3>All Tasks</h3></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Submitted By</th>
+          <th>Status</th>
+          <th>Remarks</th>
+          <th>Date</th>
+          <th>Feedback</th>
+        </tr>
+      </thead>
+      <tbody id="tasksBody"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="createModal">
+  <div class="modal">
+    <h2>Create New Task</h2>
+    <div class="form-group"><label>Title</label><input id="taskTitle" placeholder="e.g. Translate Document"></div>
+    <div class="form-group"><label>Description</label><textarea id="taskDesc" placeholder="Describe the task..."></textarea></div>
+    <div class="form-group"><label>Category</label>
+      <select id="taskCategory">
+        <option>Translation</option><option>Writing</option><option>Design</option>
+        <option>Data Entry</option><option>Research</option><option>Others if any</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Skills Required (comma separated)</label><input id="taskSkills" placeholder="e.g. Spanish, Translation"></div>
+    <div class="form-group"><label>Estimated Time (minutes)</label><input type="number" id="taskTime" placeholder="30"></div>
+    <div class="form-group"><label>Deadline</label><input type="datetime-local" id="taskDeadline"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeCreateModal()">Cancel</button>
+      <button class="btn-primary" style="flex:1" onclick="createTask()">Create Task</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <h2>Review Submission</h2>
+    
+    <div class="review-detail"><span>Task Title</span><p id="reviewTaskTitle">-</p></div>
+    <div class="review-detail"><span>Submitted By</span><p id="reviewVolunteerName">-</p></div>
+<div class="review-detail">
+    <span>Submission File/Link</span>
+    <p id="fileContainer">
+        <a id="reviewSubmissionLink" href="#" target="_blank" class="btn-review" style="text-decoration:none; display:inline-block; margin-top:5px;">
+            📥 Download Submission
+        </a>
+    </p>
+</div>    
+    <div class="form-group">
+        <label>Remarks for Volunteer</label>
+        <textarea id="reviewFeedback" placeholder="Excellent work! / Please fix the formatting..."></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeReviewModal()">Cancel</button>
+      <button class="btn-primary" style="flex:1;background:linear-gradient(135deg,#ff5c7a,#e0445e)" onclick="reviewTask('REJECTED')">Reject</button>
+      <button class="btn-primary" style="flex:1" onclick="reviewTask('COMPLETED')">Accept</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const role = localStorage.getItem("role");
+
+if (!role) {
+  window.location.href = "login.html";
+}
+
+// Protect pages
+if (window.location.pathname.includes("ngo") && role !== "NGO") {
+  window.location.href = "volunteer-dashboard.html";
+}
+
+if (window.location.pathname.includes("volunteer") && role !== "VOLUNTEER") {
+  window.location.href = "ngo-dashboard.html";
+}
+
+const API = 'http://localhost:5000';
+const token = localStorage.getItem('token');
+const name = localStorage.getItem('name');
+if (!token) window.location.href = 'login.html';
+
+let currentTasks = [];
+let reviewingTaskId = null;
+
+document.getElementById('userName').textContent = name || 'NGO';
+document.getElementById('avatarInitial').textContent = (name || 'N')[0].toUpperCase();
+
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3000); }
+function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+function openCreateModal() { document.getElementById('createModal').classList.add('open'); }
+function closeCreateModal() { document.getElementById('createModal').classList.remove('open'); }
+function closeReviewModal() { document.getElementById('reviewModal').classList.remove('open'); }
+
+async function loadView() {
+  const res = await fetch(`${API}/tasks/my/all`, { headers: { Authorization: `Bearer ${token}` } });
+  const tasks = await res.json();
+  currentTasks = tasks;
+  
+  document.getElementById('statTotal').textContent = tasks.length;
+  document.getElementById('statActive').textContent = tasks.filter(t => ['ACCEPTED','IN_PROGRESS'].includes(t.status)).length;
+  document.getElementById('statSubmitted').textContent = tasks.filter(t => t.status === 'SUBMITTED').length;
+  document.getElementById('statDone').textContent = tasks.filter(t => t.status === 'COMPLETED').length;
+
+  const tbody = document.getElementById('tasksBody');
+  if (!tasks.length) { 
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px">No tasks yet.</td></tr>'; 
+    return; 
+  }
+
+  tbody.innerHTML = tasks.map(t => `
+  <tr>
+    <td><strong>${t.title}</strong></td>
+    <td>${t.volunteerName || '—'}</td>
+    <td><span class="badge badge-${t.status}">${t.status.replace('_',' ')}</span></td>
+    <td>${t.feedback || '<span style="color:var(--muted)">No remarks</span>'}</td>
+    <td>${new Date(t.createdAt).toLocaleDateString()}</td>
+    <td>
+      ${t.status === 'SUBMITTED' 
+        ? `<button class="btn-review" onclick="openReview(${t.id})">Review</button>` 
+        : '—'}
+    </td>
+  </tr>
+`).join('');}
+
+function openReview(id) {
+  const task = currentTasks.find(t => t.id === id);
+  if(!task) return;
+
+  reviewingTaskId = id;
+  document.getElementById('reviewTaskTitle').textContent = task.title;
+  document.getElementById('reviewVolunteerName').textContent = task.volunteerName;
+  
+  const link = document.getElementById('reviewSubmissionLink');
+  const container = document.getElementById('fileContainer');
+
+  if (task.submissionFile) {
+      // Points to http://localhost:5000/uploads/filename.ext
+      link.href = `${API}/${task.submissionFile}`;
+      container.style.display = "block";
+  } else {
+      container.style.display = "none";
+  }
+
+  document.getElementById('reviewFeedback').value = '';
+  document.getElementById('reviewModal').classList.add('open');
+}
+
+async function reviewTask(action) {
+  const feedbackText = document.getElementById('reviewFeedback').value;
+  
+  const res = await fetch(`${API}/tasks/${reviewingTaskId}/review`, {
+    method: 'PUT',
+    headers: { 
+      Authorization: `Bearer ${token}`, 
+      'Content-Type': 'application/json' 
+    },
+    body: JSON.stringify({ 
+      action: action, 
+      feedback: feedbackText 
+    })
+  });
+
+  if (res.ok) { 
+    showToast(action === 'COMPLETED' ? '✅ Task Approved' : '❌ Task Rejected'); 
+    closeReviewModal(); 
+    loadView(); 
+  }
+}
+
+async function createTask() {
+  const body = {
+    title: document.getElementById('taskTitle').value,
+    description: document.getElementById('taskDesc').value,
+    category: document.getElementById('taskCategory').value,
+    skillsRequired: document.getElementById('taskSkills').value.split(',').map(s => s.trim()).filter(Boolean),
+    estimatedTime: parseInt(document.getElementById('taskTime').value),
+    deadline: document.getElementById('taskDeadline').value || null
+  };
+  const res = await fetch(`${API}/tasks`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (res.ok) { showToast('✅ Task created!'); closeCreateModal(); loadView(); }
+  else showToast('❌ ' + data.message);
+}
+
+loadView();
+</script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volunteer Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a; --surface: #111827; --surface2: #1a2235;
+  --accent: #00d4aa; --accent2: #7c6af7;
+  --text: #e8edf5; --muted: #6b7a99; --border: rgba(255,255,255,0.07);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+.sidebar {
+  width: 240px; background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 24px 16px;
+  position: fixed; height: 100vh;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; margin-bottom: 32px;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 14px; color: #0a0e1a;
+}
+.logo-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; }
+.nav-section { margin-bottom: 8px; }
+.nav-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; padding: 0 12px; margin-bottom: 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  color: var(--muted); font-size: 14px; cursor: pointer;
+  transition: all 0.2s; margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(0,212,170,0.1); color: var(--accent); }
+.nav-item .icon { font-size: 16px; }
+.sidebar-bottom { margin-top: auto; }
+.user-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px; background: var(--surface2);
+  border-radius: 12px; cursor: pointer;
+}
+.avatar {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px; color: white;
+}
+.user-info .name { font-size: 13px; font-weight: 500; }
+.user-info .role { font-size: 11px; color: var(--muted); }
+.main { margin-left: 240px; flex: 1; padding: 32px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+.page-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; }
+.page-title span { color: var(--accent); }
+.filters { display: flex; gap: 8px; }
+.filter-btn {
+  padding: 8px 16px; border-radius: 20px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-size: 13px; cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn.active, .filter-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,170,0.08); }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+.stat-card {
+  background: var(--surface); border-radius: 16px;
+  border: 1px solid var(--border); padding: 20px 24px;
+}
+.stat-card .label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.stat-card .value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; }
+.stat-card .value.green { color: var(--accent); }
+.stat-card .value.purple { color: var(--accent2); }
+.tasks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.task-card {
+  background: var(--surface); border-radius: 16px;
+  border: 1px solid var(--border); padding: 20px;
+  transition: all 0.2s; cursor: pointer;
+}
+.task-card:hover { border-color: rgba(0,212,170,0.3); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+.task-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.task-category {
+  font-size: 11px; padding: 4px 10px; border-radius: 20px;
+  background: rgba(124,106,247,0.15); color: var(--accent2);
+  font-weight: 500;
+}
+.task-time { font-size: 12px; color: var(--muted); }
+.task-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
+.task-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+.task-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.skill-tag {
+  font-size: 11px; padding: 3px 10px; border-radius: 20px;
+  background: rgba(0,212,170,0.1); color: var(--accent);
+  border: 1px solid rgba(0,212,170,0.2);
+}
+.task-footer { display: flex; justify-content: space-between; align-items: center; }
+.task-status {
+  font-size: 12px; padding: 4px 10px; border-radius: 20px;
+  font-weight: 500;
+}
+.status-POSTED { background: rgba(0,212,170,0.1); color: var(--accent); }
+.status-ACCEPTED { background: rgba(124,106,247,0.1); color: var(--accent2); }
+.status-IN_PROGRESS { background: rgba(255,193,7,0.1); color: #ffc107; }
+.status-SUBMITTED { background: rgba(255,152,0,0.1); color: #ff9800; }
+.status-COMPLETED { background: rgba(0,212,170,0.1); color: var(--accent); }
+.btn-accept {
+  padding: 8px 16px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), #00b894);
+  border: none; color: #0a0e1a;
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 12px; cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-accept:hover { transform: scale(1.03); }
+.btn-action {
+  padding: 8px 16px; border-radius: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text); font-size: 12px; cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-action:hover { border-color: var(--accent2); color: var(--accent2); }
+.empty-state { text-align: center; padding: 60px; color: var(--muted); }
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface); border: 1px solid var(--accent);
+  color: var(--accent); padding: 12px 20px; border-radius: 12px;
+  font-size: 14px; display: none; z-index: 999;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">MV</div>
+    <div class="logo-text">MicroVolunteer</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Menu</div>
+    <div class="nav-item active" onclick="loadView('browse')"><span class="icon">🔍</span> Browse Tasks</div>
+    <div class="nav-item" onclick="loadView('mytasks')"><span class="icon">📋</span> My Tasks</div>
+    <div class="nav-item" onclick="window.location.href='analytics.html'"><span class="icon">📊</span> Analytics</div>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="avatar" id="avatarInitial">?</div>
+      <div class="user-info">
+        <div class="name" id="userName">Loading...</div>
+        <div class="role">Volunteer</div>
+      </div>
+    </div>
+    <div class="nav-item" style="margin-top:8px" onclick="logout()"><span class="icon">🚪</span> Logout</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">Browse <span>Tasks</span></div>
+    <div class="filters" id="filterBar">
+      <button class="filter-btn active" onclick="filterTasks('ALL', this)">All</button>
+      <button class="filter-btn" onclick="filterTasks('Translation', this)">Translation</button>
+      <button class="filter-btn" onclick="filterTasks('Design', this)">Design</button>
+      <button class="filter-btn" onclick="filterTasks('Writing', this)">Writing</button>
+    </div>
+  </div>
+
+  <!-- Badges Section --> 
+  <div id="badgesSection" style="margin-bottom:16px;padding:12px;background:var(--surface2);border-radius:12px;">
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">My Badges</div>
+    <div id="badgesList" style="font-size:18px;line-height:1.8">Loading...</div>
+  </div>
+
+  <div class="stats-row" id="statsRow" style="display:none">
+    <div class="stat-card"><div class="label">Tasks Accepted</div><div class="value green" id="statAccepted">0</div></div>
+    <div class="stat-card"><div class="label">In Progress</div><div class="value purple" id="statProgress">0</div></div>
+    <div class="stat-card"><div class="label">Completed</div><div class="value green" id="statCompleted">0</div></div>
+  </div>
+
+  <div class="tasks-grid" id="tasksGrid"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="submitModal">
+  <div class="modal" style="background: var(--surface); padding: 32px; border-radius: 20px; border: 1px solid var(--border); width: 400px;">
+    <h2 style="font-family: 'Syne'; margin-bottom: 20px;">Submit Task</h2>
+    <p id="submitTaskTitle" style="color: var(--muted); margin-bottom: 20px; font-size: 14px;"></p>
+    
+    <div class="form-group" style="margin-bottom: 20px;">
+      <label style="display: block; font-size: 13px; margin-bottom: 8px;">Upload Deliverable (File)</label>
+      <input type="file" id="submissionFile" style="padding: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; width: 100%;">
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <button class="btn-action" onclick="closeSubmitModal()" style="flex: 1;">Cancel</button>
+      <button class="btn-accept" id="confirmSubmitBtn" style="flex: 1;">Upload & Submit</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+  display: none; align-items: center; justify-content: center; z-index: 1000;
+}
+.modal-overlay.open { display: flex; }
+</style>
+
+<script>
+
+const role = localStorage.getItem("role");
+
+if (!role) {
+  window.location.href = "login.html";
+}
+
+// Protect pages
+if (window.location.pathname.includes("ngo") && role !== "NGO") {
+  window.location.href = "volunteer-dashboard.html";
+}
+
+if (window.location.pathname.includes("volunteer") && role !== "VOLUNTEER") {
+  window.location.href = "ngo-dashboard.html";
+}
+
+const API = 'http://localhost:5000';
+const token = localStorage.getItem('token');
+const name = localStorage.getItem('name');
+if (!token) window.location.href = 'login.html';
+
+let allTasks = [], currentView = 'browse';
+
+document.getElementById('userName').textContent = name || 'Volunteer';
+document.getElementById('avatarInitial').textContent = (name || 'V')[0].toUpperCase();
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+
+async function loadView(view) {
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach((el, i) => el.classList.toggle('active', i === (view === 'browse' ? 0 : 1)));
+  const statsRow = document.getElementById('statsRow');
+  const filterBar = document.getElementById('filterBar');
+
+  if (view === 'browse') {
+    document.getElementById('pageTitle').innerHTML = 'Browse <span style="color:var(--accent)">Tasks</span>';
+    statsRow.style.display = 'none'; 
+    filterBar.style.display = 'flex';
+    await fetchTasks();
+  } else {
+    document.getElementById('pageTitle').innerHTML = 'My <span style="color:var(--accent)">Tasks</span>';
+    statsRow.style.display = 'grid'; 
+    filterBar.style.display = 'none';
+    await fetchMyTasks();
+  }
+}
+
+async function loadBadges() {
+  const badgesEl = document.getElementById('badgesList');
+
+  // 👇 Show default message immediately (prevents "Loading..." stuck)
+  badgesEl.innerHTML = '<span style="font-size:12px;color:var(--muted)">Submit tasks to earn badges!</span>';
+
+  try {
+    const res = await fetch(`${API}/auth/profile`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+
+    const profile = await res.json();
+
+    // 👇 Extra safety check
+    if (profile && Array.isArray(profile.badges) && profile.badges.length > 0) {
+      badgesEl.innerHTML = profile.badges.map(b =>
+        `<span title="${b}" style="margin-right:4px">${b}</span>`
+      ).join('');
+    }
+
+  } catch (err) {
+    console.error("Badge load failed", err);
+    // fallback already shown, so do nothing
+  }
+}
+
+async function fetchTasks() {
+  const res = await fetch(`${API}/tasks`, { headers: { Authorization: `Bearer ${token}` } });
+  allTasks = await res.json();
+  renderTasks(allTasks.filter(t => t.status === 'POSTED'));
+}
+
+async function fetchMyTasks() {
+  const res = await fetch(`${API}/tasks/my/all`, { headers: { Authorization: `Bearer ${token}` } });
+  allTasks = await res.json();
+
+  const accepted = allTasks.filter(t => t.status === 'ACCEPTED').length;
+  const progress = allTasks.filter(t => t.status === 'IN_PROGRESS').length;
+  const completed = allTasks.filter(t => t.status === 'COMPLETED').length;
+
+  document.getElementById('statAccepted').textContent = accepted;
+  document.getElementById('statProgress').textContent = progress;
+  document.getElementById('statCompleted').textContent = completed;
+
+  renderTasks(allTasks);
+}
+
+function filterTasks(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const filtered = cat === 'ALL'
+    ? allTasks.filter(t => t.status === 'POSTED')
+    : allTasks.filter(t => t.category === cat && t.status === 'POSTED');
+
+  renderTasks(filtered);
+}
+
+function renderTasks(tasks) {
+  const grid = document.getElementById('tasksGrid');
+  if (!tasks.length) { 
+    grid.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>No tasks found</p></div>'; 
+    return; 
+  }
+
+  grid.innerHTML = tasks.map(task => `
+    <div class="task-card">
+      <div class="task-header">
+        <span class="task-category">${task.category}</span>
+        <span class="task-time">⏱ ${task.estimatedTime} min</span>
+      </div>
+      <div class="task-title">${task.title}</div>
+      <div class="task-desc">${task.description}</div>
+      <div class="task-skills">${(task.skillsRequired || []).map(s => `<span class="skill-tag">${s}</span>`).join('')}</div>
+      <div class="task-footer">
+        <span class="task-status status-${task.status}">${task.status.replace('_', ' ')}</span>
+        ${getActionBtn(task)}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function acceptTask(id) {
+  const res = await fetch(`${API}/tasks/${id}/accept`, { 
+    method: 'PUT', 
+    headers: { Authorization: `Bearer ${token}` } 
+  });
+
+  const data = await res.json();
+
+  if (res.ok) { 
+    showToast('✅ Task accepted!'); 
+    loadView(currentView); 
+  } else {
+    showToast('❌ ' + data.message);
+  }
+}
+
+let submittingTaskId = null;
+
+function getActionBtn(task) {
+  if (task.status === 'POSTED') return `<button class="btn-accept" onclick="acceptTask(${task.id})">Accept</button>`;
+  if (task.status === 'ACCEPTED') return `<button class="btn-action" onclick="startTask(${task.id})">Start</button>`;
+  if (task.status === 'IN_PROGRESS') return `<button class="btn-action" onclick="openSubmitModal(${task.id}, '${task.title}')">Submit</button>`;
+  return '';
+}
+
+function openSubmitModal(id, title) {
+  submittingTaskId = id;
+  document.getElementById('submitTaskTitle').textContent = title;
+  document.getElementById('submitModal').classList.add('open');
+
+  document.getElementById('confirmSubmitBtn').onclick = () => processSubmission(id);
+}
+
+function closeSubmitModal() {
+  document.getElementById('submitModal').classList.remove('open');
+  document.getElementById('submissionFile').value = '';
+}
+
+async function processSubmission(id) {
+  const fileInput = document.getElementById('submissionFile');
+  if (!fileInput.files[0]) {
+    showToast('⚠️ Please select a file first');
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+
+  const btn = document.getElementById('confirmSubmitBtn');
+  btn.textContent = 'Uploading...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(`${API}/tasks/${id}/submit`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData
+    });
+
+    if (res.ok) {
+      document.getElementById('submissionFile').value = "";
+      showToast('📤 Task submitted successfully!');
+      closeSubmitModal();
+      loadView('mytasks');
+    } else {
+      const error = await res.json();
+      showToast('❌ ' + (error.message || 'Upload failed'));
+    }
+  } catch (err) {
+    showToast('❌ Error connecting to server');
+  } finally {
+    btn.textContent = 'Upload & Submit';
+    btn.disabled = false;
+  }
+}
+
+async function startTask(id) {
+  const res = await fetch(`${API}/tasks/${id}/start`, { 
+    method: 'PUT', 
+    headers: { Authorization: `Bearer ${token}` } 
+  });
+
+  if (res.ok) {
+    showToast('🚀 Task started!');
+    loadView('mytasks');
+  }
+}
+
+loadView('browse');
+loadBadges();
+</script>
+
+</body>
+</html>
